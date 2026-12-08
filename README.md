@@ -3,7 +3,7 @@
 Bu proje, makine öğrenmesi modelleri kullanarak kredi başvurularının onaylanma durumunu ve risk seviyesini tahmin eden interaktif bir **Streamlit** web uygulamasıdır.
 
 ## 🚀 Canlı Demo
-Uygulamaya buradan erişebilirsiniz: [Streamlit Canlı Demo](CANLI_DEMO_LINKIN)
+Uygulamaya buradan erişebilirsiniz: [Streamlit Canlı Demo](https://loan-approval-app-dqpqmt6xztfxrajjafvqov.streamlit.app/)
 
 ## 📊 Veri Seti
 Projede Kaggle üzerinde yer alan **[Loan Approval Classification Dataset](https://www.kaggle.com/datasets/taweilo/loan-approval-classification-data)** kullanılmıştır.

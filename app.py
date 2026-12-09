@@ -56,32 +56,32 @@ with st.form("loan_form"):
     c1, c2, c3 = st.columns(3)
 
     with c1:
-        person_age = st.number_input("Yaş", value=28, step=1)
-        person_gender = st.selectbox("Cinsiyet", ["Seçiniz..."] + list(gender_map.keys()), index=1)
+        person_age = st.number_input("Yaş", value=None, step=1, placeholder="Örn: 28")
+        person_gender = st.selectbox("Cinsiyet", ["Seçiniz..."] + list(gender_map.keys()), index=0)
 
     with c2:
-        person_emp_exp = st.number_input("İş Deneyimi (Yıl)", value=5, step=1)
-        person_education = st.selectbox("Eğitim Durumu", ["Seçiniz..."] + list(education_map.keys()), index=3)
+        person_emp_exp = st.number_input("İş Deneyimi (Yıl)", value=None, step=1, placeholder="Örn: 5")
+        person_education = st.selectbox("Eğitim Durumu", ["Seçiniz..."] + list(education_map.keys()), index=0)
 
     with c3:
-        person_home_ownership = st.selectbox("Konut Durumu", ["Seçiniz..."] + list(home_map.keys()), index=1)
-        cb_person_cred_hist_length = st.number_input("Kredi Geçmişi Süresi (Yıl)", value=5, step=1)
+        person_home_ownership = st.selectbox("Konut Durumu", ["Seçiniz..."] + list(home_map.keys()), index=0)
+        cb_person_cred_hist_length = st.number_input("Kredi Geçmişi Süresi (Yıl)", value=None, step=1, placeholder="Örn: 5")
 
     st.subheader("Finansal ve Kredi Bilgileri ($)")
     c4, c5 = st.columns(2)
 
     with c4:
-        person_income = st.number_input("Yıllık Gelir ($)", value=65000.0, step=1000.0)
-        loan_amnt = st.number_input("Talep Edilen Kredi Tutarı ($)", value=15000.0, step=500.0)
-        loan_intent = st.selectbox("Kredi Amacı", ["Seçiniz..."] + list(intent_map.keys()), index=2)
+        person_income = st.number_input("Yıllık Gelir ($)", value=None, step=1000.0, placeholder="Örn: 65000")
+        loan_amnt = st.number_input("Talep Edilen Kredi Tutarı ($)", value=None, step=500.0, placeholder="Örn: 15000")
+        loan_intent = st.selectbox("Kredi Amacı", ["Seçiniz..."] + list(intent_map.keys()), index=0)
 
     with c5:
-        loan_int_rate = st.number_input("Faiz Oranı (%)", value=10.5, step=0.1)
-        credit_score = st.number_input("Kredi Notu (300 - 850)", value=680, step=1)
+        loan_int_rate = st.number_input("Faiz Oranı (%)", value=None, step=0.1, placeholder="Örn: 10.5")
+        credit_score = st.number_input("Kredi Notu (300 - 850)", value=None, step=1, placeholder="Örn: 680")
         previous_default = st.selectbox(
             "Daha Önce Borç Temerrüdü (Ödeyememe) Var mı?",
             ["Seçiniz..."] + list(default_map.keys()),
-            index=1,
+            index=0,
         )
 
     submitted = st.form_submit_button("Tahmin Et", use_container_width=True)
@@ -89,6 +89,7 @@ with st.form("loan_form"):
 if submitted:
     errors = []
 
+    # acilir liste kontrolleri
     if person_gender == "Seçiniz...":
         errors.append("Lütfen cinsiyet seçiniz.")
     if person_education == "Seçiniz...":
@@ -100,19 +101,37 @@ if submitted:
     if previous_default == "Seçiniz...":
         errors.append("Lütfen daha önce borç temerrüdü durumunu seçiniz.")
 
-    if person_age < 18 or person_age > 100:
+    # bos birakilan sayisal alanlarin kontrolu
+    numeric_fields = {
+        "Yaş": person_age,
+        "İş deneyimi": person_emp_exp,
+        "Kredi geçmişi süresi": cb_person_cred_hist_length,
+        "Yıllık gelir": person_income,
+        "Talep edilen kredi tutarı": loan_amnt,
+        "Faiz oranı": loan_int_rate,
+        "Kredi notu": credit_score,
+    }
+
+    for field_name, val in numeric_fields.items():
+        if val is None:
+            errors.append(f"{field_name} alanı boş bırakılamaz.")
+
+    # sayisal aralik kontrolleri (sadece dolu olan alanlar icin)
+    if person_age is not None and (person_age < 18 or person_age > 100):
         errors.append("Yaş 18 ile 100 arasında olmalıdır.")
-    if person_emp_exp < 0 or person_emp_exp > (person_age - 14):
-        errors.append("İş deneyimi negatif olamaz ve yaş ile uyumlu olmalıdır.")
-    if cb_person_cred_hist_length < 0 or cb_person_cred_hist_length > (person_age - 16):
-        errors.append("Kredi geçmişi süresi negatif olamaz ve yaş ile uyumlu olmalıdır.")
-    if person_income <= 0:
+    if person_emp_exp is not None:
+        if person_emp_exp < 0 or (person_age is not None and person_emp_exp > (person_age - 14)):
+            errors.append("İş deneyimi negatif olamaz ve yaş ile uyumlu olmalıdır.")
+    if cb_person_cred_hist_length is not None:
+        if cb_person_cred_hist_length < 0 or (person_age is not None and cb_person_cred_hist_length > (person_age - 16)):
+            errors.append("Kredi geçmişi süresi negatif olamaz ve yaş ile uyumlu olmalıdır.")
+    if person_income is not None and person_income <= 0:
         errors.append("Yıllık gelir 0'dan büyük olmalıdır.")
-    if loan_amnt <= 0:
+    if loan_amnt is not None and loan_amnt <= 0:
         errors.append("Talep edilen kredi tutarı 0'dan büyük olmalıdır.")
-    if loan_int_rate <= 0 or loan_int_rate > 40:
+    if loan_int_rate is not None and (loan_int_rate <= 0 or loan_int_rate > 40):
         errors.append("Faiz oranı 0 ile 40 arasında olmalıdır.")
-    if credit_score < 300 or credit_score > 850:
+    if credit_score is not None and (credit_score < 300 or credit_score > 850):
         errors.append("Kredi notu 300 ile 850 arasında olmalıdır.")
 
     if errors:
